@@ -3,6 +3,7 @@ resolver = "2"
 members = [
     "crates/simoder-workspace",
     "crates/simoder-base-packager",
+    "crates/simoder-convert",
 ]
 
 [workspace.package]
@@ -11,6 +12,9 @@ edition = "2024"
 license = "MIT"
 
 [workspace.dependencies]
+# Same crates.io OpenSCP format crates (and versions) the Simoder runtime uses.
+dbpf = "0.12"
+sc-properties = "0.12"
 hex = "0.4"
 mlua = { version = "0.12", features = ["luau", "vendored", "send", "serde"] }
 serde = { version = "1", features = ["derive"] }

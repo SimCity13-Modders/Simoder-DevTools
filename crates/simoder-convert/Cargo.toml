@@ -1,0 +1,23 @@
+[package]
+name = "simoder-convert"
+description = "Host-only CLI that inspects legacy SimCity .package mods against a local vanilla reference and classifies them for conversion to Simoder mods"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "simoder-convert"
+path = "src/bin/simoder-convert.rs"
+
+[dependencies]
+dbpf.workspace = true
+hex.workspace = true
+sc-properties.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+walkdir.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

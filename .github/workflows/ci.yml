@@ -41,4 +41,4 @@ jobs:
         env:
           SIMODER_BASE_DIR: ${{ github.workspace }}/Simoder-Base
           SIMODER_UI_GALLERY_DIR: ${{ github.workspace }}/Simoder-UI-Gallery
-        run: cargo test -p simoder-base-packager
+        run: cargo test -p simoder-base-packager -p simoder-convert
