@@ -37,8 +37,15 @@ jobs:
       - name: Run Clippy
         run: cargo clippy --workspace --all-targets -- -D warnings
 
+      - name: Build Docs
+        env:
+          RUSTDOCFLAGS: -D warnings
+        run: cargo doc --workspace --no-deps
+
       - name: Run Tests
         env:
           SIMODER_BASE_DIR: ${{ github.workspace }}/Simoder-Base
           SIMODER_UI_GALLERY_DIR: ${{ github.workspace }}/Simoder-UI-Gallery
-        run: cargo test -p simoder-base-packager
+          # Hosted runners can create symlinks; fail rather than skip the symlink test.
+          SIMODER_REQUIRE_SYMLINKS: "1"
+        run: cargo test -p simoder-base-packager -p simoder-convert

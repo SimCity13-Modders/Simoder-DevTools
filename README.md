@@ -28,6 +28,7 @@ cargo build --release --workspace
 | --- | --- |
 | `simoder-workspace` | Verifies pinned local checkouts against [`workspace-lock.toml`](workspace-lock.toml), records exact revisions and SHA-256 digests into `workspace-manifest.json`, and assembles reproducible staging layouts. |
 | `simoder-base-packager` (`simoder-base-reader`) | Builds and verifies deterministic offline USTAR candidate archives from `Simoder-Base`'s `package-files.json` without implicit network fetches. |
+| `simoder-convert` | Read-only `inspect` of legacy `.package` mods against your local vanilla packages: classifies every resource for conversion to Schema 2 float patches or Schema 3 raw resources, and lists cross-mod conflicts. See [docs/package-conversion.md](docs/package-conversion.md). |
 
 ## Verification & Usage
 
@@ -36,6 +37,7 @@ cargo clippy --workspace --all-targets --offline -- -D warnings
 cargo test --workspace --offline
 cargo run --release --bin simoder-workspace -- verify --lock workspace-lock.toml --sources ..
 cargo run --release --bin simoder-workspace -- assemble --lock workspace-lock.toml --sources .. --output C:\stage\simoder-workspace
+cargo run --release --bin simoder-convert -- inspect --vanilla <SimCity>\SimCityData --mods C:\mods\legacy --json C:\mods\inspect.json
 ```
 
 ## Related Repositories
