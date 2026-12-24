@@ -28,6 +28,8 @@
 pub mod classify;
 pub mod inspect;
 pub mod output;
+pub mod schema4;
+pub mod schema4_migrate;
 pub mod source;
 
 pub use classify::{PropertyChange, ResourceClass, classify_resource};
@@ -36,6 +38,16 @@ pub use inspect::{
     inspect_with_limits,
 };
 pub use output::{OutputError, is_inside_game_install, write_report_file};
+pub use schema4::{
+    SCHEMA4_INSPECT_SCHEMA, Schema4CityReport, Schema4DepositReport, Schema4InspectReport,
+    Schema4ModReport, Schema4ProfileReport, Schema4RegionReport, Schema4RuleReport,
+    format_schema4_report, inspect_schema4_mod, inspect_schema4_mods,
+};
+pub use schema4_migrate::{
+    LocaleTodo, MappedEntry, MigrateError, MigrateReport, MigratedCity, MigratedFile,
+    MigratedLocale, MigratedPackage, SCHEMA4_MIGRATE_SCHEMA, SkippedEntry, UnmappedTgi,
+    format_migrate_report, migrate_legacy_region_mod,
+};
 pub use source::{
     PackageSource, RefusalReason, SourceError, VanillaIndex, collect_packages, keep_newest_versions,
 };

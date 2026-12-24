@@ -1,11 +1,20 @@
+# Pinned offline workspace lock consumed by `simoder-workspace verify|assemble`.
+#
+# `relativeSourceDir` is resolved against the `--sources` directory (the workspace parent). Each
+# component `version` mirrors the version declared by that checkout (Cargo workspace/package version or
+# SDK/Base manifest). Git revisions are not hardcoded here: verify records each checkout's
+# observed HEAD in `workspace-manifest.json`; set `revision` on a component to pin an exact
+# commit. The current build's Simoder path dependencies (`simoder-mods`, `simoder-formats` and
+# their transitive crates) are whole sibling crate trees, so the runtime component pins their
+# manifests and entry modules while the recorded checkout revision covers the rest of the tree.
 schemaVersion = 1
-workspaceVersion = "0.2.0-beta"
+workspaceVersion = "0.4.0"
 
 [[components]]
 id = "simoder-sdk"
 repository = "SimCity13-Modders/Simoder-SDK"
 relativeSourceDir = "Simoder-SDK"
-version = "0.2.0"
+version = "0.4.0"
 
 [[components.pinnedFiles]]
 relativePath = "sdk-manifest.json"
@@ -20,15 +29,11 @@ relativePath = "Luau/simoder.d.luau"
 targetCategory = "sdk"
 
 [[components.pinnedFiles]]
-relativePath = "Luau/base.d.luau"
+relativePath = "Luau/api.d.luau"
 targetCategory = "sdk"
 
 [[components.pinnedFiles]]
 relativePath = "TypeScript/simoder.d.ts"
-targetCategory = "sdk"
-
-[[components.pinnedFiles]]
-relativePath = "TypeScript/base.d.ts"
 targetCategory = "sdk"
 
 [[components.pinnedFiles]]
@@ -39,7 +44,7 @@ targetCategory = "sdk"
 id = "simoder-base"
 repository = "SimCity13-Modders/Simoder-Base"
 relativeSourceDir = "Simoder-Base"
-version = "0.2.0-alpha"
+version = "0.4.0"
 
 [[components.pinnedFiles]]
 relativePath = "mod.toml"
@@ -54,7 +59,7 @@ relativePath = "scripts/init.luau"
 targetCategory = "base"
 
 [[components.pinnedFiles]]
-relativePath = "scripts/lib/facade.luau"
+relativePath = "tests/facade.luau"
 targetCategory = "base"
 
 [[components]]
@@ -83,7 +88,7 @@ targetCategory = "authoring"
 id = "simoder-runtime"
 repository = "SimCity13-Modders/Simoder"
 relativeSourceDir = "Simoder"
-version = "0.2.0"
+version = "0.4.0"
 
 [[components.pinnedFiles]]
 relativePath = "Cargo.toml"
@@ -95,6 +100,30 @@ targetCategory = "runtime"
 
 [[components.pinnedFiles]]
 relativePath = "crates/simoder-typescript/src/lib.rs"
+targetCategory = "runtime"
+
+[[components.pinnedFiles]]
+relativePath = "crates/simoder-mods/Cargo.toml"
+targetCategory = "runtime"
+
+[[components.pinnedFiles]]
+relativePath = "crates/simoder-mods/src/lib.rs"
+targetCategory = "runtime"
+
+[[components.pinnedFiles]]
+relativePath = "crates/simoder-mods/src/schema4/mod.rs"
+targetCategory = "runtime"
+
+[[components.pinnedFiles]]
+relativePath = "crates/simoder-mods/src/schema4/validate.rs"
+targetCategory = "runtime"
+
+[[components.pinnedFiles]]
+relativePath = "crates/simoder-formats/Cargo.toml"
+targetCategory = "runtime"
+
+[[components.pinnedFiles]]
+relativePath = "crates/simoder-formats/src/lib.rs"
 targetCategory = "runtime"
 
 [[components]]

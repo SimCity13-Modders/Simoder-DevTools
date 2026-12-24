@@ -44,8 +44,8 @@ impl SelectedBasePins {
         let selected = parse_and_validate_selector(&selector_bytes)?;
         let mut members = BTreeMap::new();
         for (path, _) in selected {
-            let bytes =
-                fs::read(source_root.join(&path)).map_err(|e| BasePackageError::Io(e.to_string()))?;
+            let bytes = fs::read(source_root.join(&path))
+                .map_err(|e| BasePackageError::Io(e.to_string()))?;
             members.insert(path, hex::encode(Sha256::digest(&bytes)));
         }
         Ok(Self {
@@ -120,13 +120,12 @@ pub fn verify_ustar_with_selected_pins(
                 "non-deterministic USTAR mode/uid/gid/mtime/uname/gname/prefix refused".to_string(),
             ));
         }
-        let name_end = block[..100]
-            .iter()
-            .position(|&b| b == 0)
-            .unwrap_or(100);
+        let name_end = block[..100].iter().position(|&b| b == 0).unwrap_or(100);
         let name = std::str::from_utf8(&block[..name_end])
             .map_err(|_| {
-                BasePackageError::ArchiveVerificationFailed("non-UTF8 USTAR member name".to_string())
+                BasePackageError::ArchiveVerificationFailed(
+                    "non-UTF8 USTAR member name".to_string(),
+                )
             })?
             .to_string();
         if !is_valid_relative_name(&name) {

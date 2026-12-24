@@ -70,7 +70,7 @@ pub struct WorkspaceLock {
     /// Lockfile schema version (must be `1`).
     #[serde(rename = "schemaVersion")]
     pub schema_version: u32,
-    /// Workspace profile version (`0.2.0-beta`).
+    /// Workspace profile version (`0.4.0`).
     #[serde(rename = "workspaceVersion")]
     pub workspace_version: String,
     /// Pinned component declarations.

@@ -1,9 +1,12 @@
 # Repository rules
 
 - Developer executables, authoring toolchains, IDE support and example mods belong to this repository; do not embed them into the Simoder runtime distribution.
+- Specific mods, DevTools, authoring tools and developer executables may modify the game or its tooling only within their approved purpose. They must not implement low-level host operations or general mod-facing modules that belong in Simoder or Simoder Base; use those lower layers and report a missing capability to the Orchestrator.
+- Every implementation needs an independent nonauthor audit before acceptance. The auditor owns the finding registry/verdict; implementers may rebut with evidence. Technical deadlocks go to the Orchestrator (unless it authored the audited scope, then a nonauthor auditor or the Product Owner decides). Every `MUST` must be fixed or explicitly excepted by the Product Owner and every `SHOULD` needs a recorded disposition. No self-audit or silent findings. Follow the workspace boundary contract and DoD; keep files/functions single-responsibility and document every function.
+- For delegated children, the workspace `simoder-delegation` contract takes precedence over the multi-phase continuous-implementation section below: deliver one assigned phase only, do not self-schedule full gates or live integration, and leave stage-wide verification to the Orchestrator. The independent audit before acceptance remains required.
 - Put exploratory analyses, audits and raw investigation reports in ignored `.analysis/`. Maintain public guides and API contracts in `docs/`.
 - Use idiomatic Rustdoc for Rust code: `///` with Markdown, and `# Arguments`, `# Returns`, `# Errors` or `# Panics` sections where useful. Use Doxygen `@summary`/`@param`/`@return` only in C/C++ files. Do not leave TODO placeholders.
-- Preserve local changes and do not push or publish without explicit user instruction.
+- Preserve local changes. The Orchestrator commits/pushes approved audited task scopes to the Gitea working repository under the task approval recorded in the stage record; GitHub publication and history rewrites require explicit Product Owner approval.
 - Prefix shell commands with `rtk`; follow `C:/Users/dawid/.codex/RTK.md`.
 
 ## Delivery workflow

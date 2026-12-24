@@ -90,7 +90,10 @@ fn main() -> ExitCode {
     });
     if let Err(err) = fs::write(
         output_dir.join("reader-receipt.json"),
-        format!("{}\n", serde_json::to_string_pretty(&receipt).unwrap_or_default()),
+        format!(
+            "{}\n",
+            serde_json::to_string_pretty(&receipt).unwrap_or_default()
+        ),
     ) {
         eprintln!("Failed to write reader receipt: {err}");
         return ExitCode::FAILURE;
