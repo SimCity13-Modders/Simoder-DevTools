@@ -15,10 +15,7 @@ pub fn run_base_luau_test_module(base_root: &Path, relative_entry: &str) -> LuaR
     let base_root_norm = normalize_path(base_root);
     let scripts_dir = normalize_path(&base_root_norm.join("scripts"));
     let entry_path = normalize_path(&base_root_norm.join(relative_entry));
-    let entry_dir = entry_path
-        .parent()
-        .unwrap_or(&base_root_norm)
-        .to_path_buf();
+    let entry_dir = entry_path.parent().unwrap_or(&base_root_norm).to_path_buf();
 
     let dir_stack = Arc::new(Mutex::new(vec![entry_dir]));
     let stack_for_req = Arc::clone(&dir_stack);
@@ -32,17 +29,16 @@ pub fn run_base_luau_test_module(base_root: &Path, relative_entry: &str) -> LuaR
             .last()
             .cloned()
             .unwrap_or_else(|| scripts_for_req.clone());
-        let candidate =
-            resolve_module_path(&root_for_req, &scripts_for_req, &current_dir, &spec)
-                .ok_or_else(|| {
-                    mlua::Error::RuntimeError(format!("cannot resolve module: {spec}"))
-                })?;
-        let module_dir = candidate
-            .parent()
-            .unwrap_or(&scripts_for_req)
-            .to_path_buf();
+        let candidate = resolve_module_path(&root_for_req, &scripts_for_req, &current_dir, &spec)
+            .ok_or_else(|| {
+            mlua::Error::RuntimeError(format!("cannot resolve module: {spec}"))
+        })?;
+        let module_dir = candidate.parent().unwrap_or(&scripts_for_req).to_path_buf();
         let source = fs::read_to_string(&candidate).map_err(mlua::Error::external)?;
-        stack_for_req.lock().expect("dir_stack lock").push(module_dir);
+        stack_for_req
+            .lock()
+            .expect("dir_stack lock")
+            .push(module_dir);
         let eval_res = lua_ctx.load(&source).set_name(&spec).eval::<MultiValue>();
         stack_for_req.lock().expect("dir_stack lock").pop();
         eval_res

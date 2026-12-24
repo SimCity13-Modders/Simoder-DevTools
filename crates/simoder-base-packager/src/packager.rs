@@ -158,8 +158,8 @@ pub fn parse_and_validate_selector(
     let text = std::str::from_utf8(selector_bytes)
         .map_err(|_| BasePackageError::InvalidSelector("invalid UTF-8".to_string()))?;
     reject_duplicate_json_keys(text)?;
-    let selector: PackageSelector = serde_json::from_str(text)
-        .map_err(|e| BasePackageError::InvalidSelector(e.to_string()))?;
+    let selector: PackageSelector =
+        serde_json::from_str(text).map_err(|e| BasePackageError::InvalidSelector(e.to_string()))?;
     if selector.schema_version != 1 {
         return Err(BasePackageError::InvalidSelector(
             "unsupported schemaVersion".to_string(),
@@ -197,7 +197,10 @@ pub fn parse_and_validate_selector(
             let valid_exec = entry.path == "mod.toml"
                 || (entry.path.starts_with("locs/") && entry.path.ends_with(".toon"))
                 || (entry.path.starts_with("scripts/") && entry.path.ends_with(".luau"))
-                || (entry.path.starts_with("ui/") && (entry.path.ends_with(".js") || entry.path.ends_with(".ts") || entry.path.ends_with(".d.ts")));
+                || (entry.path.starts_with("ui/")
+                    && (entry.path.ends_with(".js")
+                        || entry.path.ends_with(".ts")
+                        || entry.path.ends_with(".d.ts")));
             if !valid_exec {
                 return Err(BasePackageError::InvalidSelector(
                     "unsupported executable selector".to_string(),
@@ -397,9 +400,7 @@ fn validate_base_manifest(mod_toml_bytes: &[u8]) -> Result<String, BasePackageEr
         .ok_or_else(|| BasePackageError::InvalidManifest("missing metadata.version".to_string()))?;
     if version.is_empty()
         || version.len() > 64
-        || version
-            .chars()
-            .any(|c| (c as u32) < 33 || (c as u32) > 126)
+        || version.chars().any(|c| (c as u32) < 33 || (c as u32) > 126)
     {
         return Err(BasePackageError::InvalidManifest(
             "invalid metadata.version".to_string(),
@@ -414,9 +415,9 @@ fn encode_deterministic_ustar(
 ) -> Result<Vec<u8>, BasePackageError> {
     let mut out = Vec::new();
     for (path, _) in selected {
-        let data = captured
-            .get(path)
-            .ok_or_else(|| BasePackageError::InvalidSelector("missing captured data".to_string()))?;
+        let data = captured.get(path).ok_or_else(|| {
+            BasePackageError::InvalidSelector("missing captured data".to_string())
+        })?;
         let mut header = [0u8; USTAR_BLOCK_SIZE];
         let path_bytes = path.as_bytes();
         if path_bytes.len() > 100 {
@@ -479,10 +480,9 @@ fn inventory_scripts_tree(source_root: &Path) -> Result<BTreeSet<String>, BasePa
                     "symlink/reparse inside scripts tree refused".to_string(),
                 ));
             }
-            let name = entry
-                .file_name()
-                .into_string()
-                .map_err(|_| BasePackageError::InventoryMismatch("non-UTF8 filename".to_string()))?;
+            let name = entry.file_name().into_string().map_err(|_| {
+                BasePackageError::InventoryMismatch("non-UTF8 filename".to_string())
+            })?;
             let rel = format!("{prefix}/{name}");
             if !is_valid_relative_name(&rel) {
                 return Err(BasePackageError::InventoryMismatch(format!(
@@ -510,7 +510,10 @@ fn inventory_scripts_tree(source_root: &Path) -> Result<BTreeSet<String>, BasePa
 
 fn validate_no_symlink_or_traversal(path: &Path) -> Result<(), BasePackageError> {
     let raw = path.to_string_lossy();
-    if raw.split(['/', '\\']).any(|part| part == "." || part == "..") {
+    if raw
+        .split(['/', '\\'])
+        .any(|part| part == "." || part == "..")
+    {
         return Err(BasePackageError::InvalidSelector(
             "noncanonical path with '.' or '..' refused".to_string(),
         ));
@@ -530,8 +533,8 @@ fn validate_no_symlink_or_traversal(path: &Path) -> Result<(), BasePackageError>
 }
 
 fn ensure_regular_non_symlink(path: &Path) -> Result<(), BasePackageError> {
-    let meta = fs::symlink_metadata(path)
-        .map_err(|e| BasePackageError::InvalidSelector(e.to_string()))?;
+    let meta =
+        fs::symlink_metadata(path).map_err(|e| BasePackageError::InvalidSelector(e.to_string()))?;
     if meta.file_type().is_symlink() || !meta.is_file() {
         return Err(BasePackageError::InvalidSelector(
             "non-regular or symlink file refused".to_string(),

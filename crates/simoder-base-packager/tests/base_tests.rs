@@ -70,7 +70,10 @@ fn deterministic_packaging_and_core_pin_verification_succeed_and_refuse_tamperin
 
     let tar_a = fs::read(out_a.join("base.tar")).expect("read base.tar A");
     let tar_b = fs::read(out_b.join("base.tar")).expect("read base.tar B");
-    assert_eq!(tar_a, tar_b, "USTAR archive must be byte-for-byte deterministic");
+    assert_eq!(
+        tar_a, tar_b,
+        "USTAR archive must be byte-for-byte deterministic"
+    );
 
     // Existing output directory must be refused without overwriting
     let existing = temp.path().join("existing");
@@ -171,7 +174,10 @@ fn adversarial_selector_and_inventory_cases_are_refused_without_output() {
             build_base_candidate(&src, "package-files.json", &out).is_err(),
             "case {name} must fail"
         );
-        assert!(!out.exists(), "case {name} must not create output directory");
+        assert!(
+            !out.exists(),
+            "case {name} must not create output directory"
+        );
     }
 
     // Duplicate JSON key in selector
@@ -180,7 +186,11 @@ fn adversarial_selector_and_inventory_cases_are_refused_without_output() {
     let raw = fs::read_to_string(dup_src.join("package-files.json")).unwrap();
     fs::write(
         dup_src.join("package-files.json"),
-        raw.replacen("\"schemaVersion\": 1", "\"schemaVersion\": 1, \"schemaVersion\": 1", 1),
+        raw.replacen(
+            "\"schemaVersion\": 1",
+            "\"schemaVersion\": 1, \"schemaVersion\": 1",
+            1,
+        ),
     )
     .unwrap();
     assert!(
@@ -190,7 +200,11 @@ fn adversarial_selector_and_inventory_cases_are_refused_without_output() {
     // Unselected script in scripts/
     let unselected_src = temp.path().join("unselected-script");
     clone_source_fixture(&root, &unselected_src);
-    fs::write(unselected_src.join("scripts/unselected.luau"), b"return {}\n").unwrap();
+    fs::write(
+        unselected_src.join("scripts/unselected.luau"),
+        b"return {}\n",
+    )
+    .unwrap();
     assert!(
         build_base_candidate(
             &unselected_src,

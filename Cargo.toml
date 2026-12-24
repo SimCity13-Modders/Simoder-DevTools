@@ -4,6 +4,7 @@ members = [
     "crates/simoder-workspace",
     "crates/simoder-base-packager",
     "crates/simoder-convert",
+    "crates/simoder-authoring-mcp",
 ]
 
 [workspace.package]

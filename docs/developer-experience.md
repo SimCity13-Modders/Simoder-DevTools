@@ -2,14 +2,26 @@
 
 ## Ownership
 
-Simoder owns the integrated game runtime. OpenSCP owns mod editing, package
-conversion and package inspection. This repository owns the host-only offline
-Rust developer CLIs: `simoder-workspace` (pinned workspace verification and
-assembly) and `simoder-base-packager` / `simoder-base-reader` (deterministic
-`Simoder-Base` USTAR candidates and independent verification). The authoring
-compiler and IDE support belong to `Simoder-DevTools-Authoring`, the native MCP
-DevTool mod to `Simoder-DevTools-MCP`, SDK declarations to `Simoder-SDK`, and
-example mods to `Simoder-Mod-Examples`.
+Simoder owns the integrated game runtime and the low-level host interaction
+surface. `Simoder-OpenSCP` owns the mod-editing application and the OpenSCP
+Schema 4 import/export contract. This repository owns the host-only offline
+Rust developer CLIs and host-side validator surfaces, matching Simoder's
+cross-repository ownership table (ADR-0005):
+
+- `simoder-workspace` - pinned workspace verification and deterministic offline
+  assembly;
+- `simoder-base-packager` / `simoder-base-reader` - deterministic `Simoder-Base`
+  USTAR candidates and independent verification;
+- `simoder-convert` - read-only legacy `.package` conversion inspection, Schema 4
+  region-mod `inspect` through the runtime's single validator, and legacy
+  region-mod to Schema 4 source-tree `migrate`;
+- `simoder-authoring-mcp` - host-side stdio MCP server exposing the shared
+  Schema 4 validator as `region_validate`.
+
+The authoring compiler and IDE support belong to `Simoder-DevTools-Authoring`,
+the native MCP DevTool mod to `Simoder-DevTools-MCP`, SDK declarations to
+`Simoder-SDK`, example mods to `Simoder-Mod-Examples`, and the diagnostics and
+REA helpers to their own DevTools repositories.
 
 The obsolete developer CLI, standalone inspectors/probes, migration/import
 adapters and the earlier CMake composition were retired. No command here builds
@@ -26,9 +38,15 @@ cargo clippy --workspace --all-targets --offline -- -D warnings
 cargo test --workspace --offline
 ```
 
-The workspace is pinned by `workspace-lock.toml`. `simoder-workspace` verifies
-the sibling checkouts against that lock and assembles a reproducible staging
-layout:
+The workspace is pinned by `workspace-lock.toml`, which records each component's
+source directory, declared version and pinned files; checkout git revisions are
+observed at verification time and recorded in `workspace-manifest.json`.
+`simoder-workspace` verifies the sibling checkouts against that lock and
+assembles a reproducible staging layout. Building the whole workspace also
+requires sibling `Simoder` and `Simoder-Base` checkouts: `simoder-convert` and
+`simoder-authoring-mcp` consume `Simoder/crates/simoder-mods` and
+`Simoder/crates/simoder-formats` through `../../../Simoder` path dependencies,
+and the packager tests read `Simoder-Base` and `Simoder-UI-Gallery`.
 
 ```powershell
 cargo run --release --bin simoder-workspace -- verify --lock workspace-lock.toml --sources ..
@@ -63,4 +81,4 @@ assembly behavior. They do not prove game-resource selection, installation or
 visible simulation effects. Compiler success, SDK declarations and synthetic
 protocol tests are not gameplay acceptance. The runtime and its deployment
 procedures are maintained in the Simoder repository. Raw experiments and audits
-belong in ignored `.analysis/`.
+belong in a git-ignored local analysis directory, not in maintained docs.

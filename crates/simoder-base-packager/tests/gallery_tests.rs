@@ -1,7 +1,8 @@
 #![forbid(unsafe_code)]
 
 //! Luau 0.654 VM integration test for `mods/simoder.ui_gallery` + `Simoder-Base` `scripts/gallery/*`:
-//! verifies lazy registration of all 28 Vanilla + Custom component pages via `ModInterfaces`,
+//! verifies lazy registration of all Vanilla + Custom component pages via `ModInterfaces` (the
+//! expected page count and per-origin split are derived from the Base gallery catalog itself),
 //! Launcher-styled `LauncherShell`/`AppBar`/`WindowControls`, `Custom.TreeTable` drawer,
 //! `Custom.Accordion` docs, `Custom.ComboBox`/`Custom.Slider` playground, Side-by-Side comparison,
 //! and `UiManager` node validation.
@@ -63,7 +64,7 @@ fn gallery_repo_root() -> PathBuf {
 }
 
 #[test]
-fn ui_gallery_all_26_pages_render_and_pass_ui_manager_validation_in_luau_vm() {
+fn ui_gallery_all_base_pages_render_and_pass_ui_manager_validation_in_luau_vm() {
     let base_root = base_repo_root();
     let gallery_scripts = gallery_repo_root().join("scripts");
 
@@ -125,6 +126,22 @@ local function collectNavEntryIds(node, out)
             end
         end
     end
+end
+
+local function collectNodeIdsByPrefix(node, out, prefix)
+    if type(node) ~= "table" then return end
+    if type(node.id) == "string" and string.sub(node.id, 1, #prefix) == prefix then
+        table.insert(out, node.id)
+    end
+    for _, key in ipairs({ "children", "rows", "items", "toolbar", "tabs" }) do
+        if type(node[key]) == "table" then
+            for _, ch in ipairs(node[key]) do
+                collectNodeIdsByPrefix(ch, out, prefix)
+            end
+        end
+    end
+    if type(node.appBar) == "table" then collectNodeIdsByPrefix(node.appBar, out, prefix) end
+    if type(node.windowControls) == "table" then collectNodeIdsByPrefix(node.windowControls, out, prefix) end
 end
 
 local function findKind(node, kind)
@@ -214,12 +231,31 @@ return {
         assert(galleryApi ~= nil, "Gallery must export interface")
         assert(galleryApi.count() == 0, "Gallery standalone must start with 0 hardcoded pages, got " .. tostring(galleryApi.count()))
 
+        -- Derive the expected page count from the Base catalog fixture instead of hardcoding it.
+        local expected = { total = 0, vanilla = 0, custom = 0 }
+        local probe = {
+            register = function(spec)
+                expected.total += 1
+                if spec.origin == "vanilla" then
+                    expected.vanilla += 1
+                else
+                    expected.custom += 1
+                end
+            end,
+        }
+        local probeRegistered = BaseGalleryCatalog.registerAll(probe)
+        assert(probeRegistered == expected.total, "Fixture probe must see every Base catalog page")
+        assert(expected.total > 0, "Base gallery catalog must register at least one page")
+
         local baseInterfaces = ifaceBroker.forMod("simoder.base", "Simoder Base", 1)
         assert(baseInterfaces.isInstalled("simoder.ui_gallery") == true)
         assert(baseInterfaces.isEnabled("simoder.ui_gallery") == true)
-        BaseGalleryCatalog.registerAll(baseInterfaces)
+        local baseRegistered = BaseGalleryCatalog.registerAll(baseInterfaces)
+        assert(baseRegistered == expected.total, "Base catalog registerAll must report the fixture count")
 
-        assert(galleryApi.count() == 26, "Expected 26 Base pages (16 Vanilla + 10 Custom), got " .. tostring(galleryApi.count()))
+        assert(galleryApi.count() == expected.total, string.format(
+            "Expected %d Base pages (%d Vanilla + %d Custom), got %d",
+            expected.total, expected.vanilla, expected.custom, galleryApi.count()))
 
         galleryApi.open()
         assert(lastWinSpec ~= nil and type(lastWinHandler) == "function", "Window must open")
@@ -231,7 +267,9 @@ return {
 
         local navIds = {}
         collectNavEntryIds(lastWinSpec.node, navIds)
-        assert(#navIds == 26, "All 26 components must appear in expanded TreeTable drawer, got " .. tostring(#navIds))
+        assert(#navIds == expected.total, string.format(
+            "All %d Base components must appear in expanded TreeTable drawer, got %d",
+            expected.total, #navIds))
 
         for _, navId in ipairs(navIds) do
             lastWinHandler({ action = "gallery_select_entry", targetId = navId })
@@ -286,6 +324,18 @@ return {
         assert(TreeModel.resolveOriginLabel(tProbe, { origin = "HydroMod", ownerModId = "alpha.hydro", ownerModName = "Hydro Systems" }) == "HydroMod")
         assert(TreeModel.resolveOriginLabel(tProbe, { origin = "TrafficPlus", ownerModId = "beta.traffic", ownerModName = "TrafficPlus" }) == "TrafficPlus")
 
+        -- Removed legacy usage fields must not synthesize an example row.
+        galleryApi.register({
+            id = "legacy_usage_only",
+            title = "Legacy Usage Only",
+            usageLuau = 'kit.Text("legacy")',
+            usageTsx = "export function Legacy() { return null; }",
+            playground = { render = function(_s, k) return k.Text("Legacy") end },
+        }, { modId = "legacy.mod", modName = "Legacy Mod" })
+        local legacyExampleIds = {}
+        collectNodeIdsByPrefix(lastWinSpec.node, legacyExampleIds, "navex_legacy.mod.legacy_usage_only")
+        assert(#legacyExampleIds == 0, "usageLuau/usageTsx must not synthesize example rows: " .. table.concat(legacyExampleIds, ", "))
+
         -- Verify Inspector pending approval banner & search filtering
         lastWinHandler({ action = "gallery_inspector_panel", value = "pending_approval" })
         lastWinHandler({ action = "gallery_search", value = "combobox" })
@@ -299,6 +349,20 @@ return {
 "#;
     fs::write(root.join("tests/gallery_smoke.luau"), harness).unwrap();
 
-    run_base_luau_test_module(root, "tests/gallery_smoke.luau")
-        .expect("simoder.ui_gallery + Simoder-Base 28-page smoke test must pass in Luau 0.654 VM");
+    run_base_luau_test_module(root, "tests/gallery_smoke.luau").expect(
+        "simoder.ui_gallery + Simoder-Base base-page smoke test must pass in Luau 0.654 VM",
+    );
+}
+
+#[test]
+fn ui_gallery_owned_luau_tests_pass_in_luau_vm() {
+    let gallery_root = gallery_repo_root();
+    for entry in [
+        "tests/tree_model_tests.luau",
+        "tests/registration_tests.luau",
+    ] {
+        run_base_luau_test_module(&gallery_root, entry).unwrap_or_else(|error| {
+            panic!("Simoder-UI-Gallery {entry} must pass in Luau 0.654 VM: {error}")
+        });
+    }
 }

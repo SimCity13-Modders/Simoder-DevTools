@@ -12,11 +12,18 @@ path = "src/bin/simoder-convert.rs"
 [dependencies]
 dbpf.workspace = true
 hex.workspace = true
+png = "0.18"
 sc-properties.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 sha2.workspace = true
+# Single validator owner for Schema 4 region mods: the same parser/rules/dictionary the runtime
+# loader runs (no second copy of the rules in this crate).
+simoder-mods = { path = "../../../Simoder/crates/simoder-mods" }
 tempfile.workspace = true
 thiserror.workspace = true
+toml.workspace = true
 walkdir.workspace = true
 
+[dev-dependencies]
+simoder-formats = { path = "../../../Simoder/crates/simoder-formats" }

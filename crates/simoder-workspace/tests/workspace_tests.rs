@@ -65,8 +65,8 @@ fn real_ecosystem_sources_verify_and_assemble_offline_recording_revisions_and_ha
     let temp = TempDir::new().expect("tempdir");
     let out_dir = temp.path().join("assembled-workspace");
 
-    let manifest =
-        assemble_offline_workspace(&lock_path, &sources_root, &out_dir).expect("assemble workspace");
+    let manifest = assemble_offline_workspace(&lock_path, &sources_root, &out_dir)
+        .expect("assemble workspace");
     assert!(manifest.offline_only);
     assert!(manifest.host_tool_only);
     assert_eq!(manifest.components.len(), 5);
@@ -76,7 +76,10 @@ fn real_ecosystem_sources_verify_and_assemble_offline_recording_revisions_and_ha
         assert!(!comp.files.is_empty());
         for (rel_path, sha) in &comp.files {
             assert_eq!(sha.len(), 64);
-            assert!(out_dir.join(rel_path).is_file(), "missing assembled file {rel_path}");
+            assert!(
+                out_dir.join(rel_path).is_file(),
+                "missing assembled file {rel_path}"
+            );
         }
     }
     assert!(out_dir.join("workspace-manifest.json").is_file());

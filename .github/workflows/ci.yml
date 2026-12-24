@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, alpha-v0.4.0]
   pull_request:
 
 permissions:
@@ -13,18 +13,38 @@ jobs:
     name: Build & Test DevTools
     runs-on: windows-2022
     timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: Simoder-DevTools
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
+      # Check every repository out below $GITHUB_WORKSPACE. The crates use
+      # ../../../Simoder path dependencies, so Simoder-DevTools and Simoder must be
+      # siblings under the workspace root. Simoder is pinned to the public Alpha 0.4
+      # branch, which must carry the Schema 4 validator (crates/simoder-mods/src/schema4).
+      - name: Check out Simoder-DevTools
+        uses: actions/checkout@v4
+        with:
+          path: Simoder-DevTools
+          persist-credentials: false
+      - name: Check out Simoder runtime crates
+        uses: actions/checkout@v4
+        with:
+          repository: SimCity13-Modders/Simoder
+          ref: alpha-v0.4.0
+          path: Simoder
+          persist-credentials: false
+      - name: Check out Simoder Base
+        uses: actions/checkout@v4
         with:
           repository: SimCity13-Modders/Simoder-Base
-          ref: main
+          ref: alpha-v0.4.0
           path: Simoder-Base
           persist-credentials: false
-      - uses: actions/checkout@v4
+      - name: Check out Simoder UI Gallery
+        uses: actions/checkout@v4
         with:
           repository: SimCity13-Modders/Simoder-UI-Gallery
-          ref: main
+          ref: alpha-v0.4.0
           path: Simoder-UI-Gallery
           persist-credentials: false
 
@@ -33,6 +53,8 @@ jobs:
 
       - name: Rust Cache
         uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: "Simoder-DevTools -> target"
 
       - name: Run Clippy
         run: cargo clippy --workspace --all-targets -- -D warnings
